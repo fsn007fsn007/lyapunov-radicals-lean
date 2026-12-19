@@ -1,0 +1,12 @@
+ring r=0,(x,y,lam),dp;
+option(redSB);
+ideal I = -154*x^4 - 232*x^3*y - 586*x^3 - 280*x^2*y^2 - 188*x^2*y - 348*x^2 - 180*x*y^3 - 588*x*y^2 - 256*x*y - 758*x + 280*y^3 + 280*y^2 + 430*y + 270, -154*x^3*y + 224*x^3 - 232*x^2*y^2 - 250*x^2*y + 232*x^2 - 280*x*y^3 - 20*x*y^2 - 250*x*y + 430*x - 180*y^4 - 420*y^3 - 180*y^2 - 420*y + 240, -lam*x^4 - 2*lam*x^2*y^2 - 2*lam*x^2 - lam*y^4 - 2*lam*y^2 - lam + 504*x^4 + 224*x^3*y + 154*x^3 + 1176*x^2*y^2 + 232*x^2*y + 1301*x^2 + 280*x*y^3 + 280*x*y^2 + 430*x*y + 270*x + 630*y^4 + 180*y^3 + 1470*y^2 + 240*y + 840;
+ideal E = eliminate(I, x*y);
+print(E);
+poly g = E[1];
+write(":w elim.txt", g);
+matrix T = lift(I, g);
+write(":w cof1.txt", T[1,1]); write(":w cof2.txt", T[2,1]); write(":w cof3.txt", T[3,1]);
+print(size(T[1,1])); print(size(T[2,1])); print(size(T[3,1]));
+print(deg(T[1,1])); print(deg(T[2,1])); print(deg(T[3,1]));
+quit;

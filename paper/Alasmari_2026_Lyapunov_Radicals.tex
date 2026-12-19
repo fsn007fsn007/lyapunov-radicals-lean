@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{xcolor,alltt}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\rad}{\QQ^{\mathrm{rad}}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\newcommand{\thisdoi}{\href{https://doi.org/10.5281/zenodo.25402686}{10.5281/zenodo.25402686}}
+
+\title{Lyapunov Trace Maximization Is Not Generally Solvable by Radicals:\\ a Second Instance with a Kernel-Checked Lean Proof}
+\author{Fahad Alasmari\\ \normalsize Independent researcher}
+\date{December 2026\\[2pt] \small DOI: \thisdoi}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a Hurwitz matrix $A$ let $V(A)=\max\{\tr(P_XX): X\succeq0,\ \tr X=1\}$, where $AP_X+P_XA^\top=-X$; MathOverflow question 286696 asks whether $V(A)$ has a closed form. L.~Accornero showed first (12 December 2026) that for a $3\times3$ integer matrix $V(A)$ has degree nine with Galois group $S_9$, hence is not expressible by radicals. This short note gives a second, independent instance, $A=\left(\begin{smallmatrix}-5&2&1\\0&-4&1\\0&0&-3\end{smallmatrix}\right)$, with a proof that never identifies which root of the value polynomial is the optimum, and a complete formalization in Lean~4/Mathlib: the statement that the maximum exists and is not in the radical closure of $\QQ$ in $\CC$ is checked by the kernel, using only the axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+\end{abstract}
+
+\section{Result and priority}
+
+Let $A\in\RR^{n\times n}$ be Hurwitz. For symmetric $X$ the Lyapunov equation $AP+PA^\top=-X$ has a unique solution $P_X$, and the question \cite{MO} asks for a closed form of
+\[
+V(A)=\max\{\tr(P_XX):\ X\succeq0,\ \tr X=1\}.
+\]
+\textbf{Priority.} The negative answer in the sense of radicals is due to L.~Accornero \cite{AccComment,AccNoRad}: for $A=\left(\begin{smallmatrix}-1&1&1\\0&-2&1\\0&0&-3\end{smallmatrix}\right)$ the optimum has degree nine with Galois group $S_9$, and the obstruction extends to all $n\ge3$ \cite{AccBound}. He also proved the convexity identity used below, gave an exact formula for $n=2$, and showed that rank-one maximizers need not exist in general \cite{AccMixed}. We claim no novelty for the statement that $V(A)$ is not generally expressible by radicals.
+
+\textbf{Our contribution} is a second, independent instance, a proof that avoids root isolation, and a full kernel-checked Lean proof. Let $\rad$ be the radical closure of $\QQ$ in $\CC$ (Mathlib: \texttt{solvableByRad}~$\QQ$~$\CC$).
+
+\begin{theorem}\label{thm:main}
+For $A=\left(\begin{smallmatrix}-5&2&1\\0&-4&1\\0&0&-3\end{smallmatrix}\right)$ the maximum $V=V(A)$ exists and $V\notin\rad$. Moreover $V=\Lambda/5040\approx0.192619380139$, where $\Lambda\approx970.801675903$ is a root of the irreducible degree-nine polynomial $f_9\in\ZZ[\lambda]$ of \eqref{eq:f9}, whose Galois group is $S_9$.
+\end{theorem}
+
+\section{Proof}
+
+\textbf{Rank-one reduction.} Solving the Lyapunov equation for $X=(x_{ij})$ symmetric gives $P_X$ with entries
+$p_{11}=\frac{504x_{11}+224x_{12}+154x_{13}+56x_{22}+92x_{23}+41x_{33}}{5040}$, $p_{12}=\frac{16x_{12}+2x_{13}+4x_{22}+4x_{23}+x_{33}}{144}$, $p_{13}=\frac{14x_{13}+4x_{23}+3x_{33}}{112}$, $p_{22}=\frac{21x_{22}+6x_{23}+x_{33}}{168}$, $p_{23}=\frac{6x_{23}+x_{33}}{42}$, $p_{33}=\frac{x_{33}}6$.
+The quadratic form $F(X)=\tr(P_XX)$ on symmetric matrices is positive definite: its Gram matrix has $LDL^\top$ diagonal $(\frac1{10},\frac{88}{405},\frac{87}{352},\frac{1803}{14848},\frac{24355}{88347},\frac{426839}{2630340})$ (equivalently, by Accornero's identity $F(H)=\tr(-(A+A^\top)P_H^2)$, since $-(A+A^\top)\succ0$). Writing a feasible $X=\sum_iw_iw_i^\top$, positivity of $F$ at $\norm{w_j}^2W_i-\norm{w_i}^2W_j$ ($W_i=w_iw_i^\top$) gives $B(W_i,W_j)\le M\norm{w_i}^2\norm{w_j}^2$ for the polar form $B$ and $M=\max_{\norm v=1}F(vv^\top)$; summing, $F(X)\le M(\tr X)^2=M$. Hence $V=\Lambda/5040$ with $\Lambda=\max_{\norm v=1}\varphi(v)$,
+\[
+\begin{aligned}
+\varphi=5040F(vv^\top)={}&504x^4+224x^3y+154x^3z+1176x^2y^2+232x^2yz+1301x^2z^2\\
+&+280xy^3+280xy^2z+430xyz^2+270xz^3\\
+&+630y^4+180y^3z+1470y^2z^2+240yz^3+840z^4 .
+\end{aligned}
+\]
+
+\textbf{Critical equations.} By homogeneity $\psi(w)=\varphi(w)-\Lambda\norm w^4\le0$ on $\RR^3$, with equality at a maximizer $v^\ast$, so $\nabla\varphi(v^\ast)=4\Lambda v^\ast$. Since $\Lambda\ge\varphi(0,0,1)=840$ while
+$800(x^2+y^2)^2-\varphi(x,y,0)=296(x^2-\tfrac{14}{37}xy)^2+\tfrac{14120}{37}(xy-\tfrac{259}{706}y^2)^2+\tfrac{41880}{353}y^4\ge0$,
+the maximizer has $z^\ast\ne0$. With $x=x^\ast/z^\ast$, $y=y^\ast/z^\ast$, the triple $(x,y,\Lambda)$ satisfies $e_1=e_2=e_3=0$, where $e_1=(\varphi_x-x\varphi_z)(x,y,1)$, $e_2=(\varphi_y-y\varphi_z)(x,y,1)$, $e_3=\varphi(x,y,1)-\lambda(1+x^2+y^2)^2$.
+
+\textbf{Elimination certificate.} Singular \cite{Singular} gives $(e_1,e_2,e_3)\cap\QQ[\lambda]=((\lambda-210)f_9)$ and cofactors $c_i\in\QQ[x,y,\lambda]$ (total degrees $16,16,14$) with $c_1e_1+c_2e_2+c_3e_3=(\lambda-210)f_9(\lambda)$, where
+\begin{equation}\label{eq:f9}
+\begin{aligned}
+f_9={}&102297596092280832\lambda^9-405910984852434708480\lambda^8\\
+&+694676425268623276045568\lambda^7\\
+&-675903462467768625423914240\lambda^6\\
+&+413426183910396417399813584400\lambda^5\\
+&-165302441386987098105295436057000\lambda^4\\
+&+43298014494846003914512070289434375\lambda^3\\
+&-7177016145163461027316170232919568750\lambda^2\\
+&+684164440099084446373563935718122812500\lambda\\
+&-28613945720986399647905793397094300625000 .
+\end{aligned}
+\end{equation}
+As $\Lambda\ge840>210$, $f_9(\Lambda)=0$. Which root $\Lambda$ is (numerically the largest of three real roots) is never needed.
+
+\textbf{Galois group.} Let $c$ be the leading coefficient of $f_9$ and $g(Y)=c^8f_9(Y/c)\in\ZZ[Y]$, monic. Then $g$ is irreducible (it is irreducible modulo $79$), and
+\[
+g\equiv(Y^2+6Y+29)(Y^7+21Y^6+29Y^5+44Y^4+40Y^3+37Y^2+58Y+15)\pmod{59},
+\]
+\[
+g\equiv(Y+40)(Y^8+36Y^7+70Y^6+2Y^5+33Y^4+12Y^3+17Y^2+54Y+6)\pmod{73},
+\]
+with irreducible factors of distinct degrees (Rabin's test), so both reductions are separable. By Dedekind's theorem $G=\Gal(g/\QQ)$ contains elements of cycle types $(7,2)$ and $(8,1)$. The seventh power of the first is a transposition; $G$ is transitive ($g$ irreducible) and the $8$-cycle makes a point stabilizer transitive on the other eight roots, so $G$ is $2$-transitive, hence primitive, and by Jordan's theorem \cite{Wielandt} $G=S_9$, which is not solvable. Therefore no root of $g$, and no root of $f_9$ (as $\rad$ is a field containing $\QQ$), lies in $\rad$. Since $5040V=\Lambda$ is a root of $f_9$, $V\notin\rad$. \qed
+
+\section{Lean formalization}
+
+The development proves, with \texttt{Am} the matrix $A$,
+\begin{alltt}\small
+def valueSet : Set \(\RR\) := \{r | \(\exists\) X : Matrix (Fin 3) (Fin 3) \(\RR\), X.PosSemidef \(\wedge\)
+  X.trace = 1 \(\wedge\) \(\exists\) P, Am * P + P * Am\(\sp{\top}\) = -X \(\wedge\) r = (P * X).trace\}
+theorem lyapunov_trace_max_not_solvable_by_radicals :
+    \(\exists\) V : \(\RR\), IsGreatest valueSet V \(\wedge\) (V : \(\CC\)) \(\notin\) solvableByRad \(\QQ\) \(\CC\)
+\end{alltt}
+Every step above is formalized: uniqueness of the Lyapunov solution (over all real $P$), the $LDL^\top$ identity, the rank-one bound, existence of the maximum by compactness, the gradient condition via derivatives of univariate polynomials, the exclusion of $z=0$, the Singular certificate (checked by \texttt{linear\_combination}), the factorizations and Rabin certificates, Dedekind's theorem, $2$-transitivity and Jordan's theorem, and the Galois criterion for \texttt{solvableByRad}. External computations enter only as certificates verified by the kernel.
+
+The Dedekind--Frobenius theorem in Lean is taken from S.~Schlesinger's cslib-frontier \cite{cslib} (Apache-2.0), with one added variant assuming separability modulo $p$; Rabin certificates, Jordan's theorem and \texttt{solvableByRad} are from Mathlib \cite{Mathlib}. Built with Lean~4.38.0-rc1 and Mathlib \texttt{59eeb892} (tag v4.38.0-rc1): 3023 lines, clean build 41\,s, 3.4\,GB; \texttt{\#print axioms} lists only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no \texttt{sorry} or \texttt{native\_decide}.
+
+\begin{remark}
+The theorem answers the question for the radicals reading of ``closed form''. The rank-one reduction used here relies on positive definiteness of $F$ for this $A$; it fails in general \cite{AccMixed}.
+\end{remark}
+
+\section*{Data availability}
+Lean sources, build files, Singular input/output, cofactors, the coefficients of $g$ and the scripts are in the Zenodo record of this note, \thisdoi, and at \url{https://github.com/fsn007fsn007/lyapunov-radicals-lean}.
+
+\section*{Use of AI tools}
+The research was carried out in conversation with Muse (Meta). The Lean formalization and the manuscript were produced with Claude Code (Anthropic). AI assistance is not a verification step: the main theorem is checked by the Lean kernel.
+
+\begin{thebibliography}{9}
+\bibitem{AccComment} L.~Accornero (GitHub \texttt{accorneroluca}), comment on pull request \#146537 of \texttt{lefttosolve2/open-math-agents}, 12 December 2026, \url{https://github.com/lefttosolve2/open-math-agents/pull/146537}.
+\bibitem{AccNoRad} L.~Accornero, \emph{A three-dimensional Lyapunov optimum with Galois group $S_9$}, \url{https://github.com/accorneroluca/open-math-agents/blob/621868cb426f49f38b31990d0212e74810709c5d/research/mo-286696/NoRadicals.md}, 2026.
+\bibitem{AccBound} L.~Accornero, \emph{A rank bound and an exact formula for quadratic Hurwitz matrices}, \url{https://github.com/accorneroluca/open-math-agents/blob/3e9f78692a9c19eb6a8e890325110c0c4d639435/research/mo-286696/GeneralBound.md}, 2026.
+\bibitem{AccMixed} L.~Accornero, \emph{A real Hurwitz family with a unique rank-two optimal covariance}, \url{https://github.com/accorneroluca/open-math-agents/blob/3e9f78692a9c19eb6a8e890325110c0c4d639435/research/mo-286696/MixedOptimum.md}, 2026.
+\bibitem{cslib} S.~Schlesinger, \texttt{DedekindFrobenius.lean}, cslib-frontier, Apache-2.0, 2026, \url{https://github.com/cslib-community/cslib-frontier}.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, CPP 2020, 367--381.
+\bibitem{MO} MathOverflow question 286696, 2017, \url{https://mathoverflow.net/questions/286696}.
+\bibitem{Singular} W.~Decker, G.-M.~Greuel, G.~Pfister, H.~Sch\"onemann, \textsc{Singular}, \url{https://www.singular.uni-kl.de}.
+\bibitem{Wielandt} H.~Wielandt, \emph{Finite Permutation Groups}, Academic Press, 1964.
+\end{thebibliography}
+\end{document}
